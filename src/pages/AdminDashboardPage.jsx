@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useCourse } from '../context/CourseContext';
 import AdminPagination, { usePagination } from '../components/admin/AdminPagination.jsx';
+import BirthDateInput from '../components/common/BirthDateInput.jsx';
 import { useAuth } from '../context/AuthContext';
 import { uploadLectureVideo, extractVideoMetadata, isStorageConfigured, uploadThumbnailImage, getLectureVideoUrl } from '../services/apiClient';
 import { parseExamText } from '../services/examService';
@@ -3937,12 +3938,11 @@ ${createdUserInfo.assignedCourseTitle ? `- 수강 강좌: ${createdUserInfo.assi
                   </div>
 
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">생년월일 *</label>
-                    <input
-                      type="date"
-                      className="form-input"
+                    <label className="form-label" htmlFor="admin-new-birth-y">생년월일 *</label>
+                    <BirthDateInput
+                      idPrefix="admin-new-birth"
                       value={newUserForm.birthDate}
-                      onChange={(e) => setNewUserForm({ ...newUserForm, birthDate: e.target.value })}
+                      onChange={(birthDate) => setNewUserForm(prev => ({ ...prev, birthDate }))}
                       required
                     />
                   </div>

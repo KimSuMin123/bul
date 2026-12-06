@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { KeyRound, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import BirthDateInput from '../common/BirthDateInput.jsx';
 
 // 비밀번호를 잊은 회원의 셀프 재설정: 아이디·이름·생년월일이 모두 맞으면 새 비밀번호로 바꾼다.
 // 계정별 5회 틀리면 30분 잠금(서버), 관리자 계정은 제외.
@@ -51,7 +52,11 @@ export default function ResetPasswordModal({ onClose, onReset, initialId = '' })
         <form onSubmit={submit}>
           {field('id', '아이디', { autoComplete: 'username' })}
           {field('name', '이름', { autoComplete: 'name' })}
-          {field('birthDate', '생년월일', { type: 'date' })}
+          <div className="form-group">
+            <label className="form-label" htmlFor="reset-birth-y">생년월일</label>
+            <BirthDateInput idPrefix="reset-birth" value={form.birthDate} disabled={saving}
+              onChange={birthDate => setForm(prev => ({ ...prev, birthDate }))} />
+          </div>
           <div className="form-group">
             <label className="form-label" htmlFor="reset-next">새 비밀번호</label>
             <input id="reset-next" type="password" className="form-input" autoComplete="new-password"

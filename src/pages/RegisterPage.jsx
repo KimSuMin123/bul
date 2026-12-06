@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserPlus, Check, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PrivacyConsent from '../components/common/PrivacyConsent.jsx';
+import BirthDateInput from '../components/common/BirthDateInput.jsx';
 import { PRIVACY_POLICY_VERSION } from '../config/sitePolicy.js';
 
 export default function RegisterPage({ onNavigate }) {
@@ -69,6 +70,11 @@ export default function RegisterPage({ onNavigate }) {
 
     if (!idChecked) {
       setError('아이디 중복확인을 완료해 주세요.');
+      return;
+    }
+
+    if (!formData.birthDate) {
+      setError('생년월일을 년·월·일까지 정확히 입력해 주세요.');
       return;
     }
 
@@ -268,13 +274,11 @@ export default function RegisterPage({ onNavigate }) {
 
               {/* 생년월일 */}
               <div className="form-group">
-                <label className="form-label">생년월일 *</label>
-                <input
-                  type="date"
-                  name="birthDate"
-                  className="form-input"
+                <label className="form-label" htmlFor="register-birth-y">생년월일 *</label>
+                <BirthDateInput
+                  idPrefix="register-birth"
                   value={formData.birthDate}
-                  onChange={handleChange}
+                  onChange={birthDate => setFormData(prev => ({ ...prev, birthDate }))}
                   required
                 />
               </div>
