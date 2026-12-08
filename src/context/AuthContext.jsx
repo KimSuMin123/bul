@@ -137,7 +137,24 @@ export function AuthProvider({ children }) {
     return true;
   };
 
-  return <AuthContext.Provider value={{ currentUser, users, loading, error, sessionConflict,
+  // 회원 정보 수정: 본인은 자기 정보만, 관리자는 모든 회원. 저장 후 화면의 로그인 정보·회원 목록도 바로 바꾼다.
+  const updateMemberProfile = async (userId, fields) => {
+    if (!currentUser) throw new Error('로그인이 필요합니다.');
+    const name = fields.name?.trim();
+    const phone = String(fields.phone || '').replace(/[^0-9]/g, '');
+    if (!name) throw new Error('이름을 입력해 주세요.');
+    if (!fields.birthDate) throw new Error('생년월일을 년·월·일까지 정확히 입력해 주세요.');
+    if (!/^\d{9,15}$/.test(phone)) throw new Error('휴대전화 번호를 다시 확인해 주세요.');
+    const version = authVersion.current;
+    const profile = await remoteDb.updateMemberProfile(userId, { ...fields, name, phone });
+    if (version !== authVersion.current) return profile;
+    const changed = { name: profile.name, dharmaName: profile.dharmaName || '', birthDate: profile.birthDate, phone: profile.phone };
+    if (userId === currentUser.id) setCurrentUser(prev => (prev ? { ...prev, ...changed } : prev));
+    setUsers(prev => prev.map(user => (user.id === userId ? { ...user, ...changed } : user)));
+    return profile;
+  };
+
+  return <AuthContext.Provider value={{ currentUser, users, loading, error, sessionConflict, updateMemberProfile,
     clearConflictAlert: () => setSessionConflict(false), refreshUsers, login, logout, register,
     adminRegisterUser, adminDeleteUser, adminResetPassword, checkIdAvailable, checkPhoneAvailable,
     resetPassword, changePassword, isAdmin: currentUser?.role === 'admin' }}>{children}</AuthContext.Provider>;

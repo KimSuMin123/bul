@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { uploadLectureVideo, extractVideoMetadata, isStorageConfigured, uploadThumbnailImage, getLectureVideoUrl } from '../services/apiClient';
 import { parseExamText } from '../services/examService';
 import CertificateModal from '../components/certificate/CertificateModal';
+import ProfileEditModal from '../components/auth/ProfileEditModal';
 import { enrichCertificate } from '../services/certService';
 import { enqueueLectureUpload } from '../services/lectureUploadQueue';
 import { useModalAlert } from '../context/ModalAlertContext';
@@ -850,6 +851,7 @@ export default function AdminDashboardPage() {
 
   // Admin Password Reset Modal State
   const [resetPwUser, setResetPwUser] = useState(null);
+  const [editProfileUser, setEditProfileUser] = useState(null);
   const [newTempPassword, setNewTempPassword] = useState('buddha1234!');
   const [isResettingPw, setIsResettingPw] = useState(false);
 
@@ -2043,6 +2045,14 @@ ${createdUserInfo.assignedCourseTitle ? `- 수강 강좌: ${createdUserInfo.assi
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px', flexWrap: 'nowrap' }}>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              title="이름·법명·생년월일·전화번호 수정"
+                              onClick={() => setEditProfileUser(user)}
+                            >
+                              <UserCheck size={13} />
+                              <span>정보 수정</span>
+                            </button>
                             <button
                               className="btn btn-secondary btn-sm"
                               title="수강 권한 부여/수정"
@@ -4242,6 +4252,19 @@ ${createdUserInfo.assignedCourseTitle ? `- 수강 강좌: ${createdUserInfo.assi
       )}
 
       {/* 3. Password Reset Modal */}
+      {editProfileUser && (
+        <ProfileEditModal
+          asAdmin
+          user={editProfileUser}
+          onClose={() => setEditProfileUser(null)}
+          onSaved={(profile) => {
+            setEditProfileUser(null);
+            void refreshData?.();
+            showAlert(`${profile.name} 님의 회원 정보가 저장되었습니다. 자격증·질문 게시판·기부금 영수증 대장에도 함께 반영되었습니다.`, { type: 'success', title: '회원 정보 수정 완료' });
+          }}
+        />
+      )}
+
       {resetPwUser && (
         <div className="modal-backdrop" onClick={() => !isResettingPw && setResetPwUser(null)}>
           <div className="modal-card" style={{ padding: '28px', maxWidth: '440px' }} onClick={(e) => e.stopPropagation()}>

@@ -220,6 +220,27 @@ export const remoteDb = {
     return user?.id ? user : null;
   },
 
+  /**
+   * 회원 정보 수정(본인 또는 관리자). 자격증·질문 게시판·기부금 대장 등 복사본도 서버에서 함께 바뀐다.
+   */
+  async updateMemberProfile(userId, { name, dharmaName, birthDate, phone }) {
+    requireExternalDb();
+    try {
+      const profile = await supabaseFetch('/rpc/update_member_profile', {
+        method: 'POST',
+        body: JSON.stringify({ p_user_id: userId, p_name: name, p_dharma_name: dharmaName || '', p_birth_date: birthDate, p_phone: phone })
+      });
+      if (!profile?.id) throw new Error('회원 정보 저장 결과를 확인하지 못했습니다. 새로고침 후 확인해 주세요.');
+      return profile;
+    } catch (err) {
+      // DB 함수가 보낸 한국어 안내(RAISE EXCEPTION)를 그대로 보여 준다.
+      const detail = /^DB Error \(\d+\): ([\s\S]*)$/.exec(err.message || '')?.[1];
+      let message;
+      try { message = detail && JSON.parse(detail)?.message; } catch { /* 형식이 다르면 기본 안내 */ }
+      throw new Error(message && /[가-힣]/.test(message) ? message : (detail ? '회원 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.' : err.message));
+    }
+  },
+
   async checkAvailability(fields) {
     return callAuthAction('availability', fields);
   },

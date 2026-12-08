@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import {
   PlayCircle, Clock, Award, CheckCircle2, AlertCircle,
   Calendar, BookOpen, ExternalLink, HelpCircle, ArrowRight,
-  X, MapPin, Phone, CreditCard, Mail, KeyRound
+  X, MapPin, Phone, CreditCard, Mail, KeyRound, UserCog
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCourse } from '../context/CourseContext';
@@ -10,6 +10,7 @@ import { useModalAlert } from '../context/ModalAlertContext';
 import CertificateModal from '../components/certificate/CertificateModal';
 import CourseExamModal from '../components/exam/CourseExamModal';
 import ChangePasswordModal from '../components/auth/ChangePasswordModal';
+import ProfileEditModal from '../components/auth/ProfileEditModal';
 import { APPROVAL_SCHEDULE, CERTIFICATE_PRINT_NOTICE, enrollmentConfirmation, ENROLLMENT_FAILURE_NOTICE } from '../config/sitePolicy.js';
 
 export default function DashboardPage({ onNavigate, onStartLecture }) {
@@ -27,6 +28,7 @@ export default function DashboardPage({ onNavigate, onStartLecture }) {
   const [showPaymentInfoModal, setShowPaymentInfoModal] = useState(false);
   const [applying, setApplying] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const applyingRef = useRef(false);
 
   // Get current user enrollments
@@ -171,6 +173,10 @@ export default function DashboardPage({ onNavigate, onStartLecture }) {
             <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('home')}>
               <BookOpen size={15} />
               <span>전체 강좌 둘러보기</span>
+            </button>
+            <button className="btn btn-secondary btn-sm" onClick={() => setShowProfileModal(true)}>
+              <UserCog size={15} />
+              <span>내 정보 수정</span>
             </button>
             <button className="btn btn-secondary btn-sm" onClick={() => setShowPasswordModal(true)}>
               <KeyRound size={15} />
@@ -587,6 +593,18 @@ export default function DashboardPage({ onNavigate, onStartLecture }) {
         </div>
 
       </div>
+
+      {showProfileModal && (
+        <ProfileEditModal
+          user={currentUser}
+          onClose={() => setShowProfileModal(false)}
+          onSaved={() => {
+            setShowProfileModal(false);
+            void refreshData?.();
+            showAlert('회원 정보가 저장되었습니다. 자격증과 질문 게시판에도 바뀐 정보가 반영됩니다.', { type: 'success', title: '정보 수정 완료' });
+          }}
+        />
+      )}
 
       {showPasswordModal && (
         <ChangePasswordModal
